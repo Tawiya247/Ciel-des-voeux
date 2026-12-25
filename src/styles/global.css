@@ -72,8 +72,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f1d697; outline-offs
 .sky {
 	position: relative;
 	z-index: 1;
-	min-height: min(780px, calc(100svh - 145px));
-	height: clamp(630px, calc(100svh - 145px), 860px);
+	min-height: min(720px, calc(100svh - 125px));
+	height: clamp(520px, calc(100svh - 125px), 760px);
 	overflow: hidden;
 	isolation: isolate;
 }
@@ -150,13 +150,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f1d697; outline-offs
 	cursor: pointer;
 	backdrop-filter: blur(7px);
 }
+.wish-star:hover, .wish-star:focus-visible { border-color: rgba(242, 218, 158, .7); box-shadow: 0 0 27px rgba(228, 205, 144, .25), inset 0 0 14px rgba(231, 211, 161, .12); }
 .wish-star::before { position: absolute; inset: -6px; border: 1px solid rgba(232, 216, 168, .09); border-radius: inherit; content: ''; }
 .wish-star__glyph { font-size: 18px; line-height: 1; text-shadow: 0 0 12px rgba(247, 223, 160, .75); animation: star-twinkle 3.4s ease-in-out infinite; }
 .wish-star--2 .wish-star__glyph { animation-delay: .8s; }
 .wish-star--3 .wish-star__glyph { animation-delay: 1.4s; }
 .wish-star--4 .wish-star__glyph { animation-delay: 2s; }
 .wish-star--5 .wish-star__glyph { animation-delay: .4s; }
-.wish-star__label { position: absolute; top: calc(100% + 12px); color: rgba(232, 229, 212, .7); font-size: 9px; letter-spacing: .05em; white-space: nowrap; }
+.wish-star__label { position: absolute; top: calc(100% + 12px); color: #f0ead5; font-size: 10px; font-weight: 500; letter-spacing: .05em; text-shadow: 0 1px 4px rgba(5, 12, 12, .9), 0 0 8px rgba(240, 234, 213, .24); white-space: nowrap; }
 
 .sky-caption { position: absolute; right: clamp(28px, 9.7vw, 165px); bottom: 15%; z-index: 4; display: flex; align-items: center; gap: 12px; color: #a9b5a8; font-size: 8px; line-height: 1.8; letter-spacing: .13em; }
 .sky-caption__ornament { color: var(--gold); font-size: 18px; }
@@ -254,18 +255,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f1d697; outline-offs
 	.tree-scene { width: 560px; }
 }
 @media (max-width: 900px) {
-	.sky { min-height: 790px; height: max(790px, calc(100svh + 150px)); max-height: 1080px; }
-	.hero-copy { top: 8%; left: 7%; width: min(44%, 390px); }
+	.sky { min-height: 650px; height: max(650px, calc(100svh - 125px)); max-height: 900px; }
+	.hero-copy { top: 5%; left: 7%; width: min(44%, 390px); }
 	.hero-copy h1 { font-size: clamp(42px, 6vw, 56px); }
 	.hero-copy__intro { max-width: 345px; }
-	.tree-scene { top: 20%; left: 70%; width: min(52vw, 470px); height: 72%; transform: translateX(-50%); }
+	.tree-scene { top: 13%; left: 70%; width: min(49vw, 440px); height: 72%; transform: translateX(-50%); }
 	.santa-flight { top: 6%; width: clamp(190px, 31vw, 260px); }
 	.wish-star { width: 42px; height: 42px; }
-	.wish-star--1 { left: 14% !important; top: 60% !important; }
-	.wish-star--2 { left: 88% !important; top: 41% !important; }
-	.wish-star--3 { left: 14% !important; top: 76% !important; }
-	.wish-star--4 { left: 87% !important; top: 67% !important; }
-	.wish-star--5 { left: 83% !important; top: 22% !important; }
 	.sky-caption { right: 6%; bottom: 15%; }
 	.orbit-lines { opacity: .4; }
 }
@@ -274,30 +270,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f1d697; outline-offs
 	.topbar__edition { gap: 7px; font-size: 7px; letter-spacing: .11em; }
 	.sound-toggle { gap: 3px; padding: 6px; font-size: 6px; }
 	.sound-toggle svg { width: 13px; height: 13px; }
-	.sky { min-height: 900px; height: clamp(900px, calc(100svh + 235px), 1120px); max-height: none; }
-	.hero-copy { top: 5.5%; left: 6%; width: 88%; }
+	.sky { min-height: 570px; height: max(570px, calc(100svh - 132px)); max-height: 760px; }
+	.hero-copy { top: 3.5%; left: 6%; width: 88%; }
 	.eyebrow { margin-bottom: 11px; font-size: 7px; letter-spacing: .12em; }
 	.eyebrow__line { width: 18px; }
 	.hero-copy h1 { max-width: 350px; font-size: clamp(39px, 10.2vw, 47px); line-height: .99; }
 	.hero-copy__intro { max-width: 345px; margin-top: 11px; font-size: 11px; line-height: 1.5; }
 	.desktop-break { display: none; }
 	.hero-copy__signoff { display: none; }
-	.tree-scene { top: 40%; left: 50%; width: min(92vw, 420px); height: 53%; transform: translateX(-50%); }
+	.tree-scene { top: 29%; left: 50%; width: min(78vw, 350px); height: 62%; transform: translateX(-50%); }
 	.tree-scene__ground { bottom: 10%; }
 	.santa-flight { top: 34%; width: min(52vw, 210px); }
-	.gift-stack { bottom: 14.5%; transform: translateX(-50%) scale(.88); }
-	.gift { width: 22px; height: 19px; }
-	.gift--large { width: 31px; height: 25px; }
-	.gift--tall { width: 20px; height: 29px; }
-	.wish-star { width: 39px; height: 39px; }
-	.wish-star__glyph { font-size: 15px; }
-	.wish-star__label { top: calc(100% + 8px); font-size: 8px; }
-	.wish-star--1 { left: 13% !important; top: 58% !important; }
-	.wish-star--2 { left: 87% !important; top: 48% !important; }
-	.wish-star--3 { left: 14% !important; top: 76% !important; }
-	.wish-star--4 { left: 87% !important; top: 72% !important; }
-	.wish-star--5 { left: 84% !important; top: 34% !important; }
-	.sky-caption { right: auto; bottom: 12%; left: 7%; gap: 8px; font-size: 7px; }
+	.wish-star { width: 34px; height: 34px; }
+	.wish-star__glyph { font-size: 14px; }
+	.wish-star__label { top: calc(100% + 5px); font-size: 8px; }
+	.wish-star--1 { left: 24% !important; }
+	.wish-star--2 { left: 23% !important; }
+	.wish-star--3 { left: 25% !important; }
+	.wish-star--4 { left: 77% !important; }
+	.wish-star--5 { left: 76% !important; }
+	.wish-star--6 { left: 77% !important; }
+	.sky-caption { right: auto; bottom: 8%; left: 7%; gap: 8px; font-size: 7px; }
 	.sky-caption__ornament { font-size: 14px; }
 	.explore-hint { bottom: 3.3%; font-size: 7px; letter-spacing: .09em; }
 	.page-index, .side-note { display: none; }
@@ -315,7 +308,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f1d697; outline-offs
 	.sound-toggle span { display: none; }
 	.hero-copy h1 { font-size: 38px; }
 	.footer p { max-width: 150px; font-size: 10px; }
-	.wish-star { width: 36px; height: 36px; }
+	.wish-star { width: 32px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -22,6 +22,31 @@ describe('MessageSky', () => {
 			.toHaveAttribute('src', '/images/green%20christmas%20tree.png');
 	});
 
+	it('keeps the wishes as fixed lights without a moving garland', () => {
+		render(<MessageSky />);
+		expect(document.querySelector('.wishes-garland')).not.toBeInTheDocument();
+	});
+
+	it('keeps the five wishes fixed on both sides of the tree', () => {
+		render(<MessageSky />);
+		const familyWish = screen.getByRole('button', { name: /découvrir le vœu : famille/i });
+		expect(familyWish.style.left).toBe('38%');
+		expect(familyWish.style.top).toBe('38%');
+		expect(familyWish.style.transform).toBe('');
+	});
+
+	it('offers a sixth wish about hope', () => {
+		render(<MessageSky />);
+		expect(screen.getByRole('button', { name: /découvrir le vœu : espoir/i })).toHaveStyle({ top: '60%' });
+		expect(screen.getByRole('button', { name: /découvrir le vœu : paix/i })).toHaveStyle({ top: '60%' });
+	});
+
+	it('keeps the middle wishes spaced between the top and bottom rows', () => {
+		render(<MessageSky />);
+		expect(screen.getByRole('button', { name: /découvrir le vœu : amitié/i })).toHaveStyle({ top: '49%' });
+		expect(screen.getByRole('button', { name: /découvrir le vœu : petites joies/i })).toHaveStyle({ top: '49%' });
+	});
+
 	it('does not expose a sound toggle because audio starts safely after a gesture', () => {
 		render(<MessageSky />);
 		expect(screen.queryByRole('button', { name: /activer le son|couper le son/i })).not.toBeInTheDocument();

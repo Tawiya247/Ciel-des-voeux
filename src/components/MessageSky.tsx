@@ -7,36 +7,43 @@ const wishes = [
 		id: 'famille',
 		title: 'Famille',
 		message: 'Que votre maison soit remplie de rires, de douceur et de moments qu’on garde longtemps.',
-		x: 29,
-		y: 58,
+		x: 38,
+		y: 38,
 	},
 	{
 		id: 'amis',
 		title: 'Amitié',
 		message: 'À celles et ceux qui rendent les jours ordinaires un peu plus lumineux : merci d’être là.',
-		x: 83,
-		y: 26,
+		x: 37,
+		y: 49,
 	},
 	{
 		id: 'paix',
 		title: 'Paix',
 		message: 'Un peu de calme, une grande respiration, et la chaleur de savoir que nous sommes ensemble.',
-		x: 14,
-		y: 70,
+		x: 38,
+		y: 60,
 	},
 	{
 		id: 'joie',
 		title: 'Petites joies',
 		message: 'Que les bonheurs simples — une table partagée, un message inattendu — illuminent votre hiver.',
-		x: 87,
-		y: 65,
+		x: 63,
+		y: 49,
 	},
 	{
 		id: 'avenir',
 		title: 'L’avenir',
 		message: 'Pour la suite, je vous souhaite des portes ouvertes, des élans nouveaux et de belles surprises.',
-		x: 50,
-		y: 13,
+		x: 62,
+		y: 38,
+	},
+	{
+		id: 'espoir',
+		title: 'Espoir',
+		message: 'Que les jours à venir apportent de la lumière, de la confiance et de nouvelles raisons de sourire.',
+		x: 63,
+		y: 60,
 	},
 ] as const;
 
@@ -209,22 +216,17 @@ export default function MessageSky() {
 
 				<div className="wishes-map" aria-label="Carte des vœux">
 					{wishes.map((wish, index) => (
-						<motion.button
+						<button
 							key={wish.id}
 							className={`wish-star wish-star--${index + 1}`}
 							style={{ left: `${wish.x}%`, top: `${wish.y}%` }}
 							type="button"
 							aria-label={`Découvrir le vœu : ${wish.title}`}
 							onClick={() => openWish(wish)}
-							initial={{ opacity: 0, scale: 0.5 }}
-							animate={{ opacity: 1, scale: 1 }}
-							transition={{ delay: 0.45 + index * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-							whileHover={{ scale: 1.22, rotate: 12, boxShadow: '0 0 30px rgba(228, 205, 144, .28)' }}
-							whileTap={{ scale: 0.84, rotate: -8 }}
 						>
 							<span className="wish-star__glyph" aria-hidden="true">✦</span>
 							<span className="wish-star__label">{wish.title}</span>
-						</motion.button>
+						</button>
 					))}
 				</div>
 
