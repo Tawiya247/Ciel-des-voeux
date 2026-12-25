@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import MessageSky from './MessageSky';
 
 afterEach(cleanup);
@@ -14,5 +14,63 @@ describe('MessageSky', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: /fermer le vœu/i }));
 		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+	});
+
+	it('uses the supplied illustrated tree with gifts', () => {
+		render(<MessageSky />);
+		expect(screen.getByRole('img', { name: /sapin de noël décoré avec ses cadeaux/i }))
+			.toHaveAttribute('src', '/images/green%20christmas%20tree.png');
+	});
+
+	it('does not expose a sound toggle because audio starts safely after a gesture', () => {
+		render(<MessageSky />);
+		expect(screen.queryByRole('button', { name: /activer le son|couper le son/i })).not.toBeInTheDocument();
+	});
+
+	it('starts Santa and looping bells after the first user gesture', async () => {
+		const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+		render(<MessageSky />);
+
+		expect(play).not.toHaveBeenCalled();
+		fireEvent.pointerDown(window);
+
+		await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+		const bells = document.querySelector('audio[src="/sounds/sleigh-loop.mp3"]');
+		expect(bells).toHaveProperty('loop', true);
+		play.mockRestore();
+	});
+
+	it('plays Santa’s laugh every time a wish box is closed after audio starts', async () => {
+		const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+		render(<MessageSky />);
+		fireEvent.pointerDown(window);
+		await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+
+		const laugh = document.querySelector<HTMLAudioElement>('audio[src="/sounds/santa-laugh.mp3"]');
+		expect(laugh).toBeTruthy();
+		play.mockClear();
+		fireEvent.click(screen.getByRole('button', { name: /découvrir le vœu : famille/i }));
+		expect(play).toHaveBeenCalledTimes(1);
+
+		play.mockClear();
+		fireEvent.click(screen.getByRole('button', { name: /fermer le vœu/i }));
+
+		expect(play).toHaveBeenCalledTimes(1);
+		expect(laugh?.volume).toBe(0.22);
+		play.mockRestore();
+	});
+
+	it('retries blocked audio on the next gesture and schedules occasional laughs', async () => {
+		const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+			.mockRejectedValueOnce(new Error('blocked'))
+			.mockResolvedValue(undefined);
+		render(<MessageSky />);
+
+		fireEvent.pointerDown(window);
+		await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+		fireEvent.pointerDown(window);
+
+		await waitFor(() => expect(play).toHaveBeenCalledTimes(3));
+		play.mockRestore();
 	});
 });

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import WinterDecor from './WinterDecor';
 
 const wishes = [
 	{
@@ -44,12 +45,94 @@ type Wish = (typeof wishes)[number];
 export default function MessageSky() {
 	const [selectedWish, setSelectedWish] = useState<Wish | null>(null);
 	const [copied, setCopied] = useState(false);
+	const cardJingle = useRef<HTMLAudioElement>(null);
+	const sleighPass = useRef<HTMLAudioElement>(null);
+	const santaLaugh = useRef<HTMLAudioElement>(null);
+	const bellsLoop = useRef<HTMLAudioElement>(null);
+	const audioStarted = useRef(false);
+
+	function playSound(audioRef: React.RefObject<HTMLAudioElement | null>, volume: number) {
+		if (!audioStarted.current || !audioRef.current) return;
+
+		audioRef.current.currentTime = 0;
+		audioRef.current.volume = volume;
+		void audioRef.current.play().catch(() => {
+			// Browsers may block playback until the visitor has interacted with the page.
+		});
+	}
+
+	useEffect(() => {
+		let laughTimer: number | undefined;
+		let laughStarted = false;
+		let bellsStarted = false;
+
+		const playLaugh = () => {
+			const audio = santaLaugh.current;
+			if (!audio) return;
+			audio.currentTime = 0;
+			audio.volume = 0.22;
+			void audio.play().catch(() => {});
+		};
+
+		const startAudio = () => {
+			const laugh = santaLaugh.current;
+			const bells = bellsLoop.current;
+			if (!laugh || !bells) return;
+
+			if (!laughStarted) {
+				laugh.currentTime = 0;
+				laugh.volume = 0.22;
+				void laugh.play().then(() => {
+					laughStarted = true;
+					audioStarted.current = true;
+					laughTimer = window.setTimeout(function repeatLaugh() {
+						playLaugh();
+						laughTimer = window.setTimeout(repeatLaugh, 90_000 + Math.random() * 30_000);
+					}, 90_000 + Math.random() * 30_000);
+					removeStartListenersIfReady();
+				}).catch(() => {});
+			}
+			if (!bellsStarted) {
+				bells.loop = true;
+				bells.volume = 0.08;
+				void bells.play().then(() => {
+					bellsStarted = true;
+					audioStarted.current = true;
+					removeStartListenersIfReady();
+				}).catch(() => {});
+			}
+
+			function removeStartListenersIfReady() {
+				if (!laughStarted || !bellsStarted) return;
+				window.removeEventListener('pointerdown', startAudio);
+				window.removeEventListener('keydown', startAudio);
+			}
+		};
+
+		window.addEventListener('pointerdown', startAudio);
+		window.addEventListener('keydown', startAudio);
+		return () => {
+			window.removeEventListener('pointerdown', startAudio);
+			window.removeEventListener('keydown', startAudio);
+			if (laughTimer !== undefined) window.clearTimeout(laughTimer);
+		};
+	}, []);
+
+	function openWish(wish: Wish) {
+		playSound(cardJingle, 0.2);
+		setSelectedWish(wish);
+	}
+
+	function closeWish() {
+		playSound(santaLaugh, 0.22);
+		setSelectedWish(null);
+	}
 
 	useEffect(() => {
 		if (!selectedWish) return;
 
 		const closeOnEscape = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setSelectedWish(null);
+			if (event.key === 'Escape') closeWish();
 		};
 
 		window.addEventListener('keydown', closeOnEscape);
@@ -106,26 +189,14 @@ export default function MessageSky() {
 					<div className="hero-copy__signoff"><span className="signoff-line" /> AVEC TOUTE MA TENDRESSE</div>
 				</div>
 
-				<div className="tree-scene" aria-hidden="true">
+				<div className="tree-scene">
 					<div className="tree-scene__aura" />
 					<div className="tree-scene__ground" />
-					<svg className="christmas-tree" viewBox="0 0 360 490" fill="none" role="presentation">
-						<path d="M180 5 189 25 211 21 201 41 218 55 196 57 191 79 176 62 156 73 162 51 143 39 165 34 166 12 180 5Z" fill="#F4D68B" />
-						<path d="M180 68 116 173 144 169 91 252 127 245 64 340 148 323 140 404 220 404 212 323 296 340 233 245 269 252 216 169 244 173 180 68Z" fill="url(#tree-gradient)" stroke="#98B7A4" strokeOpacity=".32" strokeWidth="1.2" />
-						<path d="m179 95-27 70h22l-39 66h27l-48 75 56-12-5 92h27l-5-92 56 12-48-75h27l-39-66h22l-27-70Z" fill="url(#tree-light)" fillOpacity=".55" />
-						<path d="M164 399h32l15 65h-62l15-65Z" fill="#765441" />
-						<path d="M75 342c27 12 66 18 105 18s78-6 105-18" stroke="#C6D7C8" strokeOpacity=".48" strokeWidth="1.2" />
-						<defs>
-							<linearGradient id="tree-gradient" x1="180" y1="68" x2="180" y2="404" gradientUnits="userSpaceOnUse"><stop stopColor="#315F50" /><stop offset="1" stopColor="#102B2A" /></linearGradient>
-							<linearGradient id="tree-light" x1="180" y1="95" x2="180" y2="386" gradientUnits="userSpaceOnUse"><stop stopColor="#F3D78F" stopOpacity=".25" /><stop offset=".54" stopColor="#F3D78F" stopOpacity=".03" /><stop offset="1" stopColor="#F3D78F" stopOpacity=".18" /></linearGradient>
-						</defs>
-					</svg>
-					<div className="tree-ornaments">
-						<span className="ornament ornament--one" /><span className="ornament ornament--two" />
-						<span className="ornament ornament--three" /><span className="ornament ornament--four" />
-						<span className="ornament ornament--five" /><span className="ornament ornament--six" />
-						<span className="ornament ornament--seven" /><span className="ornament ornament--eight" />
-					</div>
+					<img
+						className="christmas-tree"
+						src="/images/green%20christmas%20tree.png"
+						alt="Sapin de Noël décoré avec ses cadeaux"
+					/>
 				</div>
 
 				<div className="orbit-lines" aria-hidden="true">
@@ -134,6 +205,7 @@ export default function MessageSky() {
 						<path d="M110 445C260 340 360 510 505 350S770 425 900 310" />
 					</svg>
 				</div>
+				<WinterDecor soundEnabled onSleighPass={() => playSound(sleighPass, 0.14)} />
 
 				<div className="wishes-map" aria-label="Carte des vœux">
 					{wishes.map((wish, index) => (
@@ -143,12 +215,12 @@ export default function MessageSky() {
 							style={{ left: `${wish.x}%`, top: `${wish.y}%` }}
 							type="button"
 							aria-label={`Découvrir le vœu : ${wish.title}`}
-							onClick={() => setSelectedWish(wish)}
+							onClick={() => openWish(wish)}
 							initial={{ opacity: 0, scale: 0.5 }}
 							animate={{ opacity: 1, scale: 1 }}
 							transition={{ delay: 0.45 + index * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-							whileHover={{ scale: 1.22 }}
-							whileTap={{ scale: 0.9 }}
+							whileHover={{ scale: 1.22, rotate: 12, boxShadow: '0 0 30px rgba(228, 205, 144, .28)' }}
+							whileTap={{ scale: 0.84, rotate: -8 }}
 						>
 							<span className="wish-star__glyph" aria-hidden="true">✦</span>
 							<span className="wish-star__label">{wish.title}</span>
@@ -171,6 +243,10 @@ export default function MessageSky() {
 					<span aria-hidden="true">↗</span> {copied ? 'LIEN COPIÉ' : 'PARTAGER CE CIEL'}
 				</button>
 			</footer>
+			<audio ref={cardJingle} className="sound-audio" src="/sounds/card-jingle.mp3" preload="none" aria-hidden="true" />
+			<audio ref={sleighPass} className="sound-audio" src="/sounds/sleigh-pass.mp3" preload="none" aria-hidden="true" />
+			<audio ref={santaLaugh} className="sound-audio" src="/sounds/santa-laugh.mp3" preload="auto" aria-hidden="true" />
+			<audio ref={bellsLoop} className="sound-audio" src="/sounds/sleigh-loop.mp3" preload="auto" aria-hidden="true" />
 
 			<AnimatePresence>
 				{selectedWish && (
@@ -179,7 +255,7 @@ export default function MessageSky() {
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
-						onClick={() => setSelectedWish(null)}
+						onClick={closeWish}
 					>
 						<motion.section
 							className="wish-card"
@@ -188,17 +264,30 @@ export default function MessageSky() {
 							aria-labelledby="wish-title"
 							aria-describedby="wish-message"
 							onClick={(event) => event.stopPropagation()}
-							initial={{ opacity: 0, y: 18, scale: 0.96 }}
-							animate={{ opacity: 1, y: 0, scale: 1 }}
-							exit={{ opacity: 0, y: 12, scale: 0.97 }}
-							transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+							initial={{ opacity: 0, y: 35, rotateY: -18, rotateX: 7, scale: 0.82 }}
+							animate={{ opacity: 1, y: 0, rotateY: 0, rotateX: 0, scale: 1 }}
+							exit={{ opacity: 0, y: 16, rotateY: 10, rotateX: -4, scale: 0.9 }}
+							transition={{ type: 'spring', stiffness: 190, damping: 17, mass: 0.8 }}
+							style={{ transformPerspective: 900 }}
 						>
-							<div className="wish-card__sparkle" aria-hidden="true">✳</div>
+							<motion.div
+								className="wish-card__sparkle"
+								aria-hidden="true"
+								initial={{ rotate: -70, scale: 0 }}
+								animate={{ rotate: [0, 18, 0], scale: [1.3, 1, 1] }}
+								transition={{ delay: 0.16, duration: 0.72, ease: 'backOut' }}
+							>✳</motion.div>
 							<p className="wish-card__eyebrow">UN VŒU DANS LE CIEL</p>
 							<h2 id="wish-title">{selectedWish.title}</h2>
-							<p className="wish-card__message" id="wish-message">{selectedWish.message}</p>
+							<motion.p
+								className="wish-card__message"
+								id="wish-message"
+								initial={{ opacity: 0, y: 12 }}
+								animate={{ opacity: 1, y: 0 }}
+								transition={{ delay: 0.2, duration: 0.45 }}
+							>{selectedWish.message}</motion.p>
 							<div className="wish-card__rule"><span>✦</span></div>
-							<button className="wish-card__close" type="button" aria-label="Fermer le vœu" onClick={() => setSelectedWish(null)}>RETOURNER AUX ÉTOILES <span aria-hidden="true">↗</span></button>
+							<button className="wish-card__close" type="button" aria-label="Fermer le vœu" onClick={closeWish}>RETOURNER AUX ÉTOILES <span aria-hidden="true">↗</span></button>
 						</motion.section>
 					</motion.div>
 				)}
